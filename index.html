@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Undangan Pernikahan - Andi & Siska</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Montserrat:wght@300;400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #faf8f5;
+            --primary-color: #333333;
+            --accent-color: #c5a059; /* Gold accent */
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Montserrat', sans-serif;
+            color: var(--primary-color);
+            overflow-x: hidden;
+        }
+
+        /* === AMPLOP ANIMATION === */
+        #envelope-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: transform 1s ease-in-out, opacity 1s;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            cursor: pointer;
+            width: 300px;
+            height: 200px;
+            background-color: #e0d8cf;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .envelope-wrapper::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            z-index: 2;
+            border-top: 110px solid #d4c9bc;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            transform-origin: top;
+            transition: transform 0.5s 0.5s ease;
+        }
+
+        .envelope-wrapper.open::before {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+
+        .letter-preview {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            height: 80%;
+            background: white;
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            transition: bottom 0.5s 0.8s ease;
+        }
+
+        .envelope-wrapper.open .letter-preview {
+            bottom: 100px;
+        }
+
+        .click-text {
+            position: absolute;
+            bottom: -40px;
+            width: 100%;
+            text-align: center;
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: var(--accent-color);
+            text-transform: uppercase;
+        }
+
+        /* === MAIN CONTENT === */
+        #main-invitation {
+            opacity: 0;
+            transition: opacity 1s 1.5s;
+        }
+
+        section {
+            padding: 80px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: linear-gradient(rgba(255,255,255,0.7), rgba(255,255,255,0.7)), url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1920&q=80') center/cover;
+        }
+
+        .names {
+            font-size: 3rem;
+            margin: 20px 0;
+            color: var(--primary-color);
+        }
+
+        .date-hero {
+            letter-spacing: 5px;
+            font-weight: 300;
+            text-transform: uppercase;
+        }
+
+        .divider {
+            width: 50px;
+            height: 1px;
+            background-color: var(--accent-color);
+            margin: 30px auto;
+        }
+
+        .mempelai-img {
+            width: 200px;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 100px 100px 0 0;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+        }
+
+        .mempelai-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 50px;
+        }
+
+        .event-info {
+            background-color: #fff;
+            padding: 50px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.02);
+        }
+
+        .btn-maps {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 25px;
+            background-color: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            font-size: 12px;
+            letter-spacing: 1px;
+            border-radius: 2px;
+            transition: 0.3s;
+        }
+
+        .btn-maps:hover {
+            background-color: var(--accent-color);
+        }
+
+        footer {
+            padding: 40px;
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+        }
+
+        /* Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: 1s ease-out;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 600px) {
+            .mempelai-grid { grid-template-columns: 1fr; }
+            .names { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="envelope-overlay">
+        <div class="envelope-wrapper" id="envelope">
+            <div class="letter-preview">
+                <div>
+                    <p style="font-family: 'Playfair Display'; font-style: italic;">The Wedding of</p>
+                    <p style="font-weight: 600; margin-top: 5px;">ANDI & SISKA</p>
+                </div>
+            </div>
+            <div class="click-text">Klik untuk Membuka</div>
+        </div>
+    </div>
+
+    <div id="main-invitation">
+        <section class="hero">
+            <p class="date-hero">12 . 12 . 2026</p>
+            <h1 class="names">Andi & Siska</h1>
+            <p style="font-style: italic; font-family: 'Cormorant Garamond'; font-size: 1.2rem;">Kami mengundang Anda untuk merayakan cinta kami.</p>
+        </section>
+
+        <section class="fade-in">
+            <h3 style="margin-bottom: 20px;">Salam Hangat</h3>
+            <p style="line-height: 1.8; font-weight: 300;">
+                Atas izin Tuhan yang Maha Esa, kami bermaksud mengundang Bapak/Ibu/Saudara/i 
+                untuk hadir di acara pernikahan putra-putri kami:
+            </p>
+
+            <div class="mempelai-grid">
+                <div>
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" alt="Mempelai Pria" class="mempelai-img">
+                    <h4>Andi Wijaya</h4>
+                    <p style="font-size: 0.9rem; color: #777;">Putra dari Bp. Wijaya & Ibu Endang</p>
+                </div>
+                <div>
+                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80" alt="Mempelai Wanita" class="mempelai-img">
+                    <h4>Siska Amelia</h4>
+                    <p style="font-size: 0.9rem; color: #777;">Putri dari Bp. Pratama & Ibu Sari</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <section class="fade-in">
+            <div class="event-info">
+                <h2 style="margin-bottom: 30px; letter-spacing: 2px;">WAKTU & TEMPAT</h2>
+                
+                <div style="margin-bottom: 30px;">
+                    <p style="font-weight: 600; color: var(--accent-color);">AKAD NIKAH</p>
+                    <p>Pukul 09.00 - 10.30 WIB</p>
+                </div>
+
+                <div style="margin-bottom: 30px;">
+                    <p style="font-weight: 600; color: var(--accent-color);">RESEPSI</p>
+                    <p>Minggu, 12 Desember 2026</p>
+                    <p>Pukul 11.00 - 14.00 WIB</p>
+                </div>
+
+                <div class="divider"></div>
+
+                <div style="margin-top: 20px;">
+                    <p style="font-weight: 600;">LOKASI ACARA</p>
+                    <p>Hotel Mulia Senayan, Jakarta</p>
+                    <p style="font-size: 0.8rem; color: #888; margin-top: 5px;">Jl. Asia Afrika, Senayan, Jakarta Pusat</p>
+                    <a href="https://goo.gl/maps/example" target="_blank" class="btn-maps">LIHAT GOOGLE MAPS</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="fade-in" style="margin-bottom: 50px;">
+            <p style="font-family: 'Cormorant Garamond'; font-size: 1.5rem; font-style: italic;">
+                "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kedua mempelai."
+            </p>
+        </section>
+
+        <footer>
+            <p>&copy; 2026 Andi & Siska Wedding. Design with love.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Logika Membuka Amplop
+        const envelope = document.getElementById('envelope');
+        const overlay = document.getElementById('envelope-overlay');
+        const mainContent = document.getElementById('main-invitation');
+
+        envelope.addEventListener('click', () => {
+            // Jalankan animasi amplop
+            envelope.classList.add('open');
+            
+            // Sembunyikan overlay setelah animasi selesai
+            setTimeout(() => {
+                overlay.style.opacity = '0';
+                overlay.style.transform = 'translateY(-100%)';
+                mainContent.style.opacity = '1';
+                document.body.style.overflow = 'auto'; // Aktifkan scroll
+            }, 1800);
+        });
+
+        // Matikan scroll saat amplop masih ada
+        document.body.style.overflow = 'hidden';
+
+        // Logika Fade-in saat scroll
+        const faders = document.querySelectorAll('.fade-in');
+        const appearOptions = {
+            threshold: 0.15,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const appearOnScroll = new IntersectionObserver(function(entries, appearOnScroll) {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('visible');
+                appearOnScroll.unobserve(entry.target);
+            });
+        }, appearOptions);
+
+        faders.forEach(fader => {
+            appearOnScroll.observe(fader);
+        });
+    </script>
+</body>
+</html>
